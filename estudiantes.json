@@ -2,5 +2,6 @@
     {"name": "Juan", "email": "juan@proschool.com", "grades": 90},
     {"name": "Pedro", "email": "pedro@proschooll.com", "grades": 50},
     {"name": "Pablo", "email": "pablo@proschool.com", "grades": 60},
-    {"name": "Carlos", "email": "carlos@proschool1.com", "grades": 75}
+    {"name": "Carlos", "email": "carlos@proschool1.com", "grades": 75},
+    {"name": "David", "email": "spam@proschool.com", "grades": 25}
 ]
