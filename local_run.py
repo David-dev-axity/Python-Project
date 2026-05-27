@@ -1,35 +1,17 @@
-from src.user_retry import retry
-from src.user_batch import dividir_en_lotes
-import random
+from src.user_models import User, UserIn, create_user, to_user_out
 
-######################################################
-# Simulamos la carga de usuarios con posibilidad de fallo decorador de reintentos
+user = User(id=1, name="Ana", birth_year=1995)
 
-#@retry(intentos=3, delay=2)
-#def cargar_usuarios_simulado():
-    # Simulamos fallo aleatorio
- #   if random.choice([True, False]):
-  #      raise ValueError("Error al cargar usuarios")
-   # return ["Ana", "Luis", "Carlos"]
-   # 
-   # print(cargar_usuarios_simulado())
+print(user)
+print("Edad:", user.age)
 
-######################################################
-# Simulamos una lista de usuarios generado por lotes
+# Simula entrada externa
+data = UserIn(name="Carlos", birth_year=1990)
 
-#usuarios = ["Ana", "Luis", "Carlos", "Marta", "Pedro", "Sofía"]
+# Convertimos a entidad de dominio
+user = create_user(1, data)
 
-#for lote in dividir_en_lotes(usuarios, 2):
-#    print("Procesando lote:", lote)
+# Convertimos a modelo de salida
+response = to_user_out(user)
 
-####################################################
-# Simulamos una lista de usuarios generado por lotes
-
-from src.user_timer import medir_tiempo
-from src.user_batch import dividir_en_lotes
-
-usuarios = list(range(1000000))
-
-with medir_tiempo("Procesamiento de usuarios"):
-    for lote in dividir_en_lotes(usuarios, 100000):
-        sum(lote)
+print(response.model_dump_json())
