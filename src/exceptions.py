@@ -1,2 +1,0 @@
-class ArchivoInvalidoError(Exception):
-    pass

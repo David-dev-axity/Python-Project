@@ -1,18 +1,35 @@
-from src.processor import cargar_usuarios, procesar_usuarios
-from src.exceptions import ArchivoInvalidoError
+from src.user_retry import retry
+from src.user_batch import dividir_en_lotes
+import random
 
+######################################################
+# Simulamos la carga de usuarios con posibilidad de fallo decorador de reintentos
 
-def main():
-    try:
-        usuarios = cargar_usuarios("data/usuarios.json")
-        adultos, menores = procesar_usuarios(usuarios)
+#@retry(intentos=3, delay=2)
+#def cargar_usuarios_simulado():
+    # Simulamos fallo aleatorio
+ #   if random.choice([True, False]):
+  #      raise ValueError("Error al cargar usuarios")
+   # return ["Ana", "Luis", "Carlos"]
+   # 
+   # print(cargar_usuarios_simulado())
 
-        print("Adultos:", adultos)
-        print("Menores:", menores)
+######################################################
+# Simulamos una lista de usuarios generado por lotes
 
-    except ArchivoInvalidoError as e:
-        print(f"Error crítico: {e}")
+#usuarios = ["Ana", "Luis", "Carlos", "Marta", "Pedro", "Sofía"]
 
+#for lote in dividir_en_lotes(usuarios, 2):
+#    print("Procesando lote:", lote)
 
-if __name__ == "__main__":
-    main()
+####################################################
+# Simulamos una lista de usuarios generado por lotes
+
+from src.user_timer import medir_tiempo
+from src.user_batch import dividir_en_lotes
+
+usuarios = list(range(1000000))
+
+with medir_tiempo("Procesamiento de usuarios"):
+    for lote in dividir_en_lotes(usuarios, 100000):
+        sum(lote)
