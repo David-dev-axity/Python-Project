@@ -1,0 +1,9 @@
+{
+  "total_users": 4,
+  "status_distribution": {
+    "active": 3,
+    "inactive": 1
+  },
+  "average_age": 33.5,
+  "generated_at": "2026-05-28T17:27:10.637372+00:00"
+}
