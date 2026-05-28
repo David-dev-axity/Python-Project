@@ -1,7 +1,9 @@
 from dataclasses import dataclass
 from datetime import date
+from typing import Literal
 from pydantic import BaseModel, Field
 
+UserStatus = Literal["active", "inactive"]
 
 
 @dataclass(order=True)
@@ -9,15 +11,15 @@ class User:
     id: int
     name: str
     birth_year: int
-    active: bool = True
+    status: UserStatus = "active"
 
     @property
     def age(self) -> int:
-        current_year = date.today().year
-        return current_year - self.birth_year
+        return date.today().year - self.birth_year
 
     def deactivate(self) -> None:
-        self.active = False
+        self.status = "inactive"
+
 
 class UserIn(BaseModel):
     name: str = Field(min_length=2)
@@ -28,14 +30,14 @@ class UserOut(BaseModel):
     id: int
     name: str
     age: int
-    active: bool
+    status: UserStatus
 
 
 def create_user(user_id: int, data: UserIn) -> User:
     return User(
         id=user_id,
         name=data.name,
-        birth_year=data.birth_year
+        birth_year=data.birth_year,
     )
 
 
@@ -44,6 +46,5 @@ def to_user_out(user: User) -> UserOut:
         id=user.id,
         name=user.name,
         age=user.age,
-        active=user.active
+        status=user.status,
     )
-    
