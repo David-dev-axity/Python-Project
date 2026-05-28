@@ -1,17 +1,14 @@
-from src.user_models import User, UserIn, create_user, to_user_out
+from pathlib import Path
+from src.user_http_client import UserAPIClient
 
-user = User(id=1, name="Ana", birth_year=1995)
+client = UserAPIClient("https://jsonplaceholder.typicode.com")
 
-print(user)
-print("Edad:", user.age)
+# Obtener usuarios
+users = client.get_users()
+print("Usuarios obtenidos:", len(users))
 
-# Simula entrada externa
-data = UserIn(name="Carlos", birth_year=1990)
+# Descargar en streaming
+output_file = Path("data") / "users_api.json"
+client.download_users_stream("/users", output_file)
 
-# Convertimos a entidad de dominio
-user = create_user(1, data)
-
-# Convertimos a modelo de salida
-response = to_user_out(user)
-
-print(response.model_dump_json())
+client.close()
