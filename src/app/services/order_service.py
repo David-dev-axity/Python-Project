@@ -3,6 +3,9 @@ from src.app.models.order import Order
 
 
 def create_order(db: Session, amount: float, user_id: int):
+    if amount <= 0:
+        raise ValueError("El monto no debe ser menor o igual a 0")
+
     db_order = Order(
         amount=amount,
         user_id=user_id,

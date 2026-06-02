@@ -20,7 +20,10 @@ def create_new_order(
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user),
 ):
-    return create_order(db, order.amount, user_id)
+    try:
+        return create_order(db, order.amount, user_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/", response_model=list[OrderResponse])
