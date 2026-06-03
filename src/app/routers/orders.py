@@ -1,15 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from src.app.infrastructure.sql_order_repository import SqlOrderRepository
+from src.app.services.order_service import OrderService
 from src.app.schemas.order import OrderCreate, OrderResponse
 from src.app.db.session import get_db
 from src.app.core.security import get_current_user
-from src.app.services.order_service import (
-    create_order,
-    get_orders_by_user,
-    get_order_by_id,
-    delete_order,
-)
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -20,7 +16,13 @@ def create_new_order(
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user),
 ):
-    return create_order(db, order.amount, user_id)
+    repository = SqlOrderRepository(db)
+    service = OrderService(repository)
+
+    try:
+        return service.create_order(order.amount, user_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/", response_model=list[OrderResponse])
@@ -28,7 +30,10 @@ def list_orders(
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user),
 ):
-    return get_orders_by_user(db, user_id)
+    repository = SqlOrderRepository(db)
+    service = OrderService(repository)
+
+    return service.get_orders_by_user(user_id)
 
 
 @router.get("/{order_id}", response_model=OrderResponse)
@@ -37,9 +42,13 @@ def get_order(
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user),
 ):
-    order = get_order_by_id(db, order_id, user_id)
+    repository = SqlOrderRepository(db)
+    service = OrderService(repository)
+
+    order = service.get_order_by_id(order_id, user_id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
+
     return order
 
 
@@ -49,7 +58,11 @@ def remove_order(
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user),
 ):
-    order = delete_order(db, order_id, user_id)
+    repository = SqlOrderRepository(db)
+    service = OrderService(repository)
+
+    order = service.delete_order(order_id, user_id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
+
     return {"message": "Order deleted successfully"}

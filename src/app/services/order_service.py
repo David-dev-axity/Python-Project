@@ -1,35 +1,27 @@
-from sqlalchemy.orm import Session
 from src.app.models.order import Order
+from src.app.domain.order_repository import OrderRepository
 
 
-def create_order(db: Session, amount: float, user_id: int):
-    db_order = Order(
-        amount=amount,
-        user_id=user_id,
-    )
-    db.add(db_order)
-    db.commit()
-    db.refresh(db_order)
-    return db_order
+class OrderService:
+    def __init__(self, repository: OrderRepository):
+        self.repository = repository
 
+    def create_order(self, amount: float, user_id: int) -> Order:
+        if amount <= 0:
+            raise ValueError("Amount must be positive")
 
-def get_orders_by_user(db: Session, user_id: int):
-    return db.query(Order).filter(Order.user_id == user_id).all()
+        order = Order(amount=amount, user_id=user_id)
+        return self.repository.save(order)
 
+    def get_orders_by_user(self, user_id: int) -> list[Order]:
+        return self.repository.get_by_user(user_id)
 
-def get_order_by_id(db: Session, order_id: int, user_id: int):
-    return (
-        db.query(Order).filter(Order.id == order_id, Order.user_id == user_id).first()
-    )
+    def get_order_by_id(self, order_id: int, user_id: int) -> Order | None:
+        return self.repository.get_by_id(order_id, user_id)
 
-
-def delete_order(db: Session, order_id: int, user_id: int):
-    order = (
-        db.query(Order).filter(Order.id == order_id, Order.user_id == user_id).first()
-    )
-
-    if order:
-        db.delete(order)
-        db.commit()
-
-    return order
+    def delete_order(self, order_id: int, user_id: int) -> Order | None:
+        order = self.repository.get_by_id(order_id, user_id)
+        if not order:
+            return None
+        self.repository.delete(order)
+        return order
