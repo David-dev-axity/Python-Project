@@ -1,11 +1,16 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-
+from src.app.domain.pricing_strategy import PricingStrategy
 from src.app.infrastructure.sql_order_repository import SqlOrderRepository
 from src.app.services.order_service import OrderService
 from src.app.schemas.order import OrderCreate, OrderResponse
 from src.app.db.session import get_db
 from src.app.core.security import get_current_user
+from src.app.domain.pricing_strategies import (
+    NoDiscount,
+    PercentageDiscount,
+    FixedDiscount,
+)
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -15,9 +20,21 @@ def create_new_order(
     order: OrderCreate,
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user),
+    discount_type: str | None = None,
+    discount_value: float | None = None,
 ):
     repository = SqlOrderRepository(db)
-    service = OrderService(repository)
+
+    strategy: PricingStrategy  # Declaración explícita
+
+    if discount_type == "percentage" and discount_value:
+        strategy = PercentageDiscount(discount_value)
+    elif discount_type == "fixed" and discount_value:
+        strategy = FixedDiscount(discount_value)
+    else:
+        strategy = NoDiscount()
+
+    service = OrderService(repository, strategy)
 
     try:
         return service.create_order(order.amount, user_id)
