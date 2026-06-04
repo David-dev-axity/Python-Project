@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from src.app.application.presenters.order_presenter import OrderPresenter
 from src.app.db.session import get_db
 from src.app.core.security import get_current_user
 
@@ -15,12 +16,10 @@ from src.app.application.use_cases.delete_order import DeleteOrder
 
 from src.app.schemas.order import OrderCreate, OrderResponse
 
-from src.app.domain.pricing_strategy import PricingStrategy
-from src.app.domain.pricing_strategies import (
-    NoDiscount,
-    PercentageDiscount,
-    FixedDiscount,
-)
+from src.app.infrastructure.uow.sqlalchemy_uow import SqlAlchemyUnitOfWork
+from src.app.infrastructure.event_bus.in_memory_event_bus import InMemoryEventBus
+from src.app.application.handlers.order_handlers import handle_order_created
+from src.app.domain.events.order_created import OrderCreated
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -31,42 +30,19 @@ def create_new_order(
     order: OrderCreate,
     db: Session = Depends(get_db),
     user_id: int = Depends(get_current_user),
-    discount_type: str | None = None,
-    discount_value: float | None = None,
 ):
     repository = SqlOrderRepository(db)
+    uow = SqlAlchemyUnitOfWork(db)
 
-    strategy: PricingStrategy
+    event_bus = InMemoryEventBus()
+    event_bus.register(OrderCreated, handle_order_created)
 
-    try:
-        if discount_type == "percentage":
-            if discount_value is None:
-                raise HTTPException(
-                    status_code=400,
-                    detail="discount_value required for percentage discount",
-                )
-            strategy = PercentageDiscount(discount_value)
+    use_case = CreateOrder(repository, uow, event_bus)
 
-        elif discount_type == "fixed":
-            if discount_value is None:
-                raise HTTPException(
-                    status_code=400,
-                    detail="discount_value required for fixed discount",
-                )
-            strategy = FixedDiscount(discount_value)
+    result = use_case.execute(order.amount, user_id)
 
-        else:
-            strategy = NoDiscount()
-
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    use_case = CreateOrder(repository, strategy)
-
-    try:
-        return use_case.execute(order.amount, user_id)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    presenter = OrderPresenter()
+    return presenter.present(result)
 
 
 #  LIST

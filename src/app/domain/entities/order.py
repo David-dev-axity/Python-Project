@@ -3,10 +3,17 @@ from dataclasses import dataclass
 
 @dataclass
 class Order:
-    amount: float
+    id: int | None
     user_id: int
-    id: int | None = None
+    amount: float
 
-    def validate(self):
-        if self.amount <= 0:
+    @staticmethod
+    def create(user_id: int, amount: float) -> "Order":
+        if amount <= 0:
             raise ValueError("Amount must be positive")
+
+        return Order(
+            id=None,
+            user_id=user_id,
+            amount=amount,
+        )

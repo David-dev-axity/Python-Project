@@ -1,4 +1,4 @@
-from src.app.domain.ports.order_repository import OrderRepository
+from src.app.application.ports.order_repository import OrderRepository
 from src.app.domain.entities.order import Order
 
 
