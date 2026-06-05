@@ -1,11 +1,17 @@
+import os
+import sys
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
-
 from alembic import context
 
-from src.models import Base
+# ✅ Agregar src al PYTHONPATH
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC_PATH = os.path.join(BASE_DIR, "src")
+sys.path.insert(0, SRC_PATH)
+
+from app.models import Base  # noqa: E402
 
 target_metadata = Base.metadata
 

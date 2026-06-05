@@ -1,4 +1,4 @@
-from src.app.domain.events.order_created import OrderCreated
+from app.domain.events.order_created import OrderCreated
 
 
 def handle_order_created(event: OrderCreated):

@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from src.app.models.order import Order as OrderModel
-from src.app.domain.entities.order import Order
+from app.models import Order as OrderModel
+from app.domain.entities.order import Order
 
 
 class SqlOrderRepository:

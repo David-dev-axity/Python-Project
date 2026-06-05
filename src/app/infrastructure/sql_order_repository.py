@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
-from src.app.application.ports.order_repository import OrderRepository
-from src.app.domain.entities.order import Order as DomainOrder
-from src.app.models.order import Order as ORMOrder
+from app.application.ports.order_repository import OrderRepository
+from app.domain.entities.order import Order as DomainOrder
+from app.models import Order as ORMOrder
 
 
 class SqlOrderRepository(OrderRepository):

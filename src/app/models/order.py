@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, Float, ForeignKey
-from src.app.db.base import Base
+from app.db.base import Base
 
 
 class Order(Base):

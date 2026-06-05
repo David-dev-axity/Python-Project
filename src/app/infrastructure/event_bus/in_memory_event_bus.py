@@ -1,4 +1,4 @@
-from src.app.infrastructure.event_bus.event_bus import EventBus
+from app.infrastructure.event_bus.event_bus import EventBus
 
 
 class InMemoryEventBus(EventBus):

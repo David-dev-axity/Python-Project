@@ -1,5 +1,5 @@
-from src.app.application.ports.order_repository import OrderRepository
-from src.app.domain.entities.order import Order
+from app.application.ports.order_repository import OrderRepository
+from app.domain.entities.order import Order
 
 
 class DeleteOrder:

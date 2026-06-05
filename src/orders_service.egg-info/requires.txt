@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+
+[dev]
+pytest
+mypy
+black

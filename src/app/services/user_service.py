@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from src.app.models.user import User
-from src.app.core.security import hash_password, verify_password
+from app.models import User
+from app.core.security import hash_password, verify_password
 
 
 def create_user(db: Session, email: str, password: str):

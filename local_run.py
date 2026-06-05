@@ -1,8 +1,8 @@
 from fastapi import FastAPI
-from src.app.routers import auth, orders, users
-from src.app.db.base import Base
-from src.app.db.session import engine
-from src.app.routers.ml import router as ml_router
+from app.routers import auth, orders, users
+from app.db.base import Base
+from app.db.session import engine
+from app.routers.ml import router as ml_router
 
 # levantar el proyecto en fastApi
 # uvicorn local_run:app --reload

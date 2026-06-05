@@ -1,0 +1,2 @@
+[console_scripts]
+orders-cli = src.app.cli.main:app

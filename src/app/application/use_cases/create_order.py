@@ -1,5 +1,5 @@
-from src.app.domain.entities.order import Order
-from src.app.domain.events.order_created import OrderCreated
+from app.domain.entities.order import Order
+from app.domain.events.order_created import OrderCreated
 
 
 class CreateOrder:

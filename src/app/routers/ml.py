@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from src.app.ml.predict_service import predict
+from app.ml.predict_service import predict
 
 router = APIRouter(prefix="/ml", tags=["ML"])
 

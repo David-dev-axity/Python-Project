@@ -1,4 +1,4 @@
-from src.app.domain.entities.order import Order
+from app.domain.entities.order import Order
 
 
 class HttpNotifier:

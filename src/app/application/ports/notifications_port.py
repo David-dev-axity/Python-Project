@@ -1,5 +1,5 @@
 from typing import Protocol
-from src.app.domain.entities.order import Order
+from app.domain.entities.order import Order
 
 
 class NotificationPort(Protocol):
